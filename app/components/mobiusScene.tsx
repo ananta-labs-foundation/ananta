@@ -1,6 +1,6 @@
 'use client';
 
-import { useEffect, useRef, useState } from 'react';
+import { useEffect, useRef } from 'react';
 import { 
   Scene, 
   PerspectiveCamera, 
@@ -9,33 +9,140 @@ import {
   AmbientLight, 
   PointLight, 
   Group, 
-  MeshStandardMaterial, 
   Mesh, 
   BufferGeometry, 
   Float32BufferAttribute,
   DoubleSide,
   Vector3,
-  TubeGeometry,
-  CatmullRomCurve3,
   ShaderMaterial,
-  Clock
+  Clock,
+  Box3,
 } from 'three';
 
-interface MobiusSceneProps {
-  scrollProgress: number;
+const HOME_HEADER_GAP_PX = 24;
+
+function box3HasFiniteBounds(box: Box3): boolean {
+  return (
+    Number.isFinite(box.min.x) &&
+    Number.isFinite(box.min.y) &&
+    Number.isFinite(box.min.z) &&
+    Number.isFinite(box.max.x) &&
+    Number.isFinite(box.max.y) &&
+    Number.isFinite(box.max.z)
+  );
 }
 
-/** Keep in sync with `WALK_START`, `TEXT_DELAY`, `WALK_END` in `scrollContent.tsx` */
-const SCROLL_WALK_START = 0.25;
-const SCROLL_TEXT_DELAY = 0.02;
-const SCROLL_WALK_END = 0.9;
-const SCROLL_TEXT_START = SCROLL_WALK_START + SCROLL_TEXT_DELAY;
+const FIT_MARGIN_NDC = 0.06;
 
-/** Strip brightness multiplier when section text is on screen (1 = unchanged) */
-const STRIP_READABILITY_BRIGHTNESS = 0.62;
-const READABILITY_FADE_SCROLL = 0.025;
+function maxProjectedNdcExtent(
+  camera: PerspectiveCamera,
+  group: Group
+): number {
+  group.updateMatrixWorld(true);
+  const box = new Box3().setFromObject(group);
+  if (box.isEmpty() || !box3HasFiniteBounds(box)) return Infinity;
 
-export function MobiusScene({ scrollProgress }: MobiusSceneProps) {
+  const corners: ReadonlyArray<readonly [number, number, number]> = [
+    [box.min.x, box.min.y, box.min.z],
+    [box.max.x, box.min.y, box.min.z],
+    [box.min.x, box.max.y, box.min.z],
+    [box.max.x, box.max.y, box.min.z],
+    [box.min.x, box.min.y, box.max.z],
+    [box.max.x, box.min.y, box.max.z],
+    [box.min.x, box.max.y, box.max.z],
+    [box.max.x, box.max.y, box.max.z],
+  ];
+
+  const v = new Vector3();
+  let maxAbs = 0;
+  for (const [x, y, z] of corners) {
+    v.set(x, y, z).project(camera);
+    maxAbs = Math.max(maxAbs, Math.abs(v.x), Math.abs(v.y));
+  }
+  return maxAbs;
+}
+
+/** Uniform scale so the group fits the view; never larger than 1 (desktop framing). */
+function computeInfinityFitScale(
+  camera: PerspectiveCamera,
+  group: Group,
+  marginNdc: number
+): number {
+  const limit = 1 - marginNdc;
+  group.scale.setScalar(1);
+  let extent = maxProjectedNdcExtent(camera, group);
+  if (!Number.isFinite(extent) || extent <= 0) return 1;
+  if (extent <= limit) return 1;
+
+  let scale = Math.min(1, limit / extent);
+  group.scale.setScalar(scale);
+  extent = maxProjectedNdcExtent(camera, group);
+  if (Number.isFinite(extent) && extent > limit && extent > 0) {
+    scale *= limit / extent;
+    scale = Math.min(1, scale);
+  }
+  return scale;
+}
+
+function publishHomeHeaderOffset(
+  shell: HTMLElement | null,
+  canvas: HTMLCanvasElement,
+  camera: PerspectiveCamera,
+  group: Group,
+  gapPx: number
+) {
+  if (!shell) return;
+
+  const { w, h } = readCanvasLayoutSize(canvas);
+
+  group.updateMatrixWorld(true);
+  const box = new Box3().setFromObject(group);
+  if (box.isEmpty() || !box3HasFiniteBounds(box)) return;
+
+  const corners: ReadonlyArray<readonly [number, number, number]> = [
+    [box.min.x, box.min.y, box.min.z],
+    [box.max.x, box.min.y, box.min.z],
+    [box.min.x, box.max.y, box.min.z],
+    [box.max.x, box.max.y, box.min.z],
+    [box.min.x, box.min.y, box.max.z],
+    [box.max.x, box.min.y, box.max.z],
+    [box.min.x, box.max.y, box.max.z],
+    [box.max.x, box.max.y, box.max.z],
+  ];
+
+  const v = new Vector3();
+  let maxY = 0;
+  for (const [x, y, z] of corners) {
+    v.set(x, y, z).project(camera);
+    const screenY = (-v.y * 0.5 + 0.5) * h;
+    if (screenY > maxY) maxY = screenY;
+  }
+
+  shell.style.setProperty(
+    '--home-header-offset',
+    `${Math.ceil(maxY + gapPx)}px`
+  );
+}
+
+/** Layout size for CSS-sized canvases (avoids 0×0 clientWidth during first paint). */
+function readCanvasLayoutSize(canvas: HTMLCanvasElement): { w: number; h: number } {
+  const parent = canvas.parentElement;
+  if (parent) {
+    const rect = parent.getBoundingClientRect();
+    const rw = Math.round(rect.width);
+    const rh = Math.round(rect.height);
+    if (rw > 0 && rh > 0) return { w: rw, h: rh };
+  }
+  const cw = canvas.clientWidth;
+  const ch = canvas.clientHeight;
+  if (cw > 0 && ch > 0) return { w: cw, h: ch };
+  const vv = typeof window !== 'undefined' ? window.visualViewport : null;
+  const vw = vv?.width ?? (typeof window !== 'undefined' ? window.innerWidth : 1);
+  const vh = vv?.height ?? (typeof window !== 'undefined' ? window.innerHeight : 1);
+  return { w: Math.max(1, Math.floor(vw)), h: Math.max(1, Math.floor(vh)) };
+}
+
+export function MobiusScene() {
   const canvasRef = useRef<HTMLCanvasElement>(null);
   const sceneRef = useRef<{
     scene: Scene;
@@ -47,22 +154,6 @@ export function MobiusScene({ scrollProgress }: MobiusSceneProps) {
     clock: Clock;
   } | null>(null);
   
-  const [circulationPosition, setCirculationPosition] = useState(0);
-  const [totalRange, setTotalRange] = useState(1);
-
-  // Listen for circulation position updates
-  useEffect(() => {
-    const handleCirculationUpdate = (event: CustomEvent) => {
-      setCirculationPosition(event.detail.position);
-      setTotalRange(event.detail.totalRange);
-    };
-    
-    window.addEventListener('mobius-circulation-update', handleCirculationUpdate as EventListener);
-    return () => {
-      window.removeEventListener('mobius-circulation-update', handleCirculationUpdate as EventListener);
-    };
-  }, []);
-
   useEffect(() => {
     if (!canvasRef.current) return;
 
@@ -70,20 +161,21 @@ export function MobiusScene({ scrollProgress }: MobiusSceneProps) {
     const scene = new Scene();
     scene.background = new Color(0x0a0a0f);
 
-    const camera = new PerspectiveCamera(
-      45,
-      window.innerWidth / window.innerHeight,
-      0.1,
-      1000
-    );
+    const canvas = canvasRef.current;
+    canvas.style.width = '';
+    canvas.style.height = '';
+
+    const { w: width, h: height } = readCanvasLayoutSize(canvas);
+
+    const camera = new PerspectiveCamera(45, width / height, 0.1, 1000);
     camera.position.z = 8;
 
     const renderer = new WebGLRenderer({
-      canvas: canvasRef.current,
+      canvas,
       antialias: true,
     });
-    renderer.setSize(window.innerWidth, window.innerHeight);
     renderer.setPixelRatio(Math.min(window.devicePixelRatio, 2));
+    renderer.setSize(width, height, false);
 
     // Lighting
     const ambientLight = new AmbientLight(0xffffff, 0.5);
@@ -147,20 +239,50 @@ export function MobiusScene({ scrollProgress }: MobiusSceneProps) {
 
     animate();
 
-    // Handle resize
-    const handleResize = () => {
-      if (!sceneRef.current) return;
-      const { camera, renderer } = sceneRef.current;
+    const syncSize = () => {
+      if (!sceneRef.current || !canvasRef.current) return;
+      const { camera, renderer, infinityGroup } = sceneRef.current;
+      const canvas = canvasRef.current;
+      const { w, h } = readCanvasLayoutSize(canvas);
 
-      camera.aspect = window.innerWidth / window.innerHeight;
+      camera.aspect = w / h;
       camera.updateProjectionMatrix();
-      renderer.setSize(window.innerWidth, window.innerHeight);
+
+      const fitScale = computeInfinityFitScale(
+        camera,
+        infinityGroup,
+        FIT_MARGIN_NDC
+      );
+      infinityGroup.scale.setScalar(fitScale);
+
+      renderer.setPixelRatio(Math.min(window.devicePixelRatio, 2));
+      renderer.setSize(w, h, false);
+
+      const shell = canvas.closest<HTMLElement>('[data-home-layout]');
+      publishHomeHeaderOffset(shell, canvas, camera, infinityGroup, HOME_HEADER_GAP_PX);
     };
 
-    window.addEventListener('resize', handleResize);
+    const resizeObserver = new ResizeObserver(() => syncSize());
+    resizeObserver.observe(canvas);
+    const roTarget = canvas.parentElement;
+    if (roTarget) resizeObserver.observe(roTarget);
+
+    window.addEventListener('resize', syncSize);
+    const visualViewport = window.visualViewport;
+    if (visualViewport) {
+      visualViewport.addEventListener('resize', syncSize);
+      visualViewport.addEventListener('scroll', syncSize);
+    }
+    syncSize();
+    requestAnimationFrame(() => syncSize());
 
     return () => {
-      window.removeEventListener('resize', handleResize);
+      resizeObserver.disconnect();
+      window.removeEventListener('resize', syncSize);
+      if (visualViewport) {
+        visualViewport.removeEventListener('resize', syncSize);
+        visualViewport.removeEventListener('scroll', syncSize);
+      }
       if (sceneRef.current?.animationId) {
         cancelAnimationFrame(sceneRef.current.animationId);
       }
@@ -168,181 +290,12 @@ export function MobiusScene({ scrollProgress }: MobiusSceneProps) {
     };
   }, []);
 
-  // Update scene based on scroll
-  useEffect(() => {
-    if (!sceneRef.current) return;
-
-    const { camera, infinityGroup, mobiusStrip } = sceneRef.current;
-
-    // Phase 0: Static infinity (0 - 0.08)
-    if (scrollProgress < 0.08) {
-      infinityGroup.visible = true;
-      infinityGroup.scale.setScalar(1);
-      infinityGroup.rotation.y = 0;
-      mobiusStrip.visible = false;
-      camera.position.set(0, 0, 8);
-      camera.lookAt(0, 0, 0);
-    }
-    // Phase 1: Morph infinity to Möbius (0.08 - 0.15)
-    else if (scrollProgress < 0.15) {
-      const morphProgress = (scrollProgress - 0.08) / 0.07;
-      
-      if (morphProgress < 0.5) {
-        // Fade out infinity while rotating it
-        infinityGroup.visible = true;
-        infinityGroup.rotation.y = morphProgress * Math.PI * 2;
-        infinityGroup.scale.setScalar(1 + morphProgress * 0.5);
-        mobiusStrip.visible = false;
-      } else {
-        // Fade in mobius
-        infinityGroup.visible = false;
-        mobiusStrip.visible = true;
-        const appearProgress = (morphProgress - 0.5) * 2;
-        mobiusStrip.scale.setScalar(appearProgress);
-        mobiusStrip.rotation.set(0, 0, 0);
-      }
-      
-      camera.position.set(0, 0, 8);
-      camera.lookAt(0, 0, 0);
-    }
-    // Phase 2: Zoom in and land on the strip (0.15 - 0.25)
-    else if (scrollProgress < 0.25) {
-      infinityGroup.visible = false;
-      mobiusStrip.visible = true;
-      mobiusStrip.scale.setScalar(1);
-      
-      const zoomProgress = (scrollProgress - 0.15) / 0.1;
-      
-      // Move camera closer and position it on the strip
-      const startZ = 8;
-      const endZ = 3;
-      const startY = 0;
-      const endY = -0.3;
-      
-      camera.position.x = 0;
-      camera.position.y = startY + (endY - startY) * zoomProgress;
-      camera.position.z = startZ + (endZ - startZ) * zoomProgress;
-      
-      // Rotate strip slightly to show the surface
-      mobiusStrip.rotation.x = zoomProgress * 0.2;
-      mobiusStrip.rotation.y = 0;
-      
-      camera.lookAt(0, 0, 0);
-    }
-    // Phase 3: Walk along the Möbius strip (0.25 - 0.9)
-    else if (scrollProgress < 0.9) {
-      infinityGroup.visible = false;
-      mobiusStrip.visible = true;
-      mobiusStrip.scale.setScalar(1);
-      mobiusStrip.rotation.set(0, 0, 0);
-
-      // Use circulation position instead of calculating from scrollProgress
-      // circulationPosition is in [0, totalRange] where totalRange can be > 1
-      const t = circulationPosition * Math.PI * 2; // Convert to radians (can be > 2π)
-      const scale = 1.5;
-      
-      // Current position on the infinity curve
-      const x = (Math.cos(t) / (1 + Math.sin(t) * Math.sin(t))) * scale;
-      const y = (Math.sin(t) * Math.cos(t) / (1 + Math.sin(t) * Math.sin(t))) * scale;
-      
-      // Calculate tangent (direction of movement)
-      const dt = 0.1;
-      const x2 = (Math.cos(t + dt) / (1 + Math.sin(t + dt) * Math.sin(t + dt))) * scale;
-      const y2 = (Math.sin(t + dt) * Math.cos(t + dt) / (1 + Math.sin(t + dt) * Math.sin(t + dt))) * scale;
-      
-      const tangentX = x2 - x;
-      const tangentY = y2 - y;
-      
-      // Möbius twist angle - full twist (π) per circulation
-      const twist = circulationPosition * Math.PI;
-      
-      // Position camera close to the surface, offset perpendicular to the path
-      const perpX = -tangentY;
-      const perpY = tangentX;
-      const perpLength = Math.sqrt(perpX * perpX + perpY * perpY);
-      const perpNormX = perpX / perpLength;
-      const perpNormY = perpY / perpLength;
-      
-      // Apply twist to the perpendicular offset
-      const offsetDist = 0.15;
-      const heightOffset = 0.1;
-      const cosTwist = Math.cos(twist);
-      const sinTwist = Math.sin(twist);
-      
-      camera.position.x = x + perpNormX * offsetDist * cosTwist;
-      camera.position.y = y + perpNormY * offsetDist * cosTwist;
-      camera.position.z = offsetDist * sinTwist + heightOffset;
-      
-      // Look ahead along the path
-      const lookAheadT = t + 0.3;
-      const lookX = (Math.cos(lookAheadT) / (1 + Math.sin(lookAheadT) * Math.sin(lookAheadT))) * scale;
-      const lookY = (Math.sin(lookAheadT) * Math.cos(lookAheadT) / (1 + Math.sin(lookAheadT) * Math.sin(lookAheadT))) * scale;
-      const lookAheadTwist = (circulationPosition * Math.PI * 2 + 0.3) / (Math.PI * 2) * Math.PI;
-      const lookZ = offsetDist * Math.sin(lookAheadTwist);
-      
-      camera.lookAt(lookX, lookY, lookZ);
-    }
-    // Phase 4: Zoom out back to infinity (0.9 - 1.0)
-    else {
-      const zoomOutProgress = (scrollProgress - 0.9) / 0.1;
-      
-      if (zoomOutProgress < 0.3) {
-        // Zoom out from strip
-        mobiusStrip.visible = true;
-        infinityGroup.visible = false;
-        
-        camera.position.z = 3 + zoomOutProgress * 16.67; // 3 to ~8
-        camera.position.y = -0.3 + zoomOutProgress * 10;
-        camera.lookAt(0, 0, 0);
-      } else if (zoomOutProgress < 0.6) {
-        // Fade to infinity
-        const fadeProgress = (zoomOutProgress - 0.3) / 0.3;
-        mobiusStrip.visible = fadeProgress < 0.5;
-        infinityGroup.visible = fadeProgress >= 0.5;
-        
-        if (fadeProgress >= 0.5) {
-          const growProgress = (fadeProgress - 0.5) * 2;
-          infinityGroup.scale.setScalar(growProgress);
-          infinityGroup.rotation.y = Math.PI * 2 * (1 - growProgress);
-        }
-        
-        camera.position.set(0, 0, 8);
-        camera.lookAt(0, 0, 0);
-      } else {
-        // Final static state
-        mobiusStrip.visible = false;
-        infinityGroup.visible = true;
-        infinityGroup.scale.setScalar(1);
-        infinityGroup.rotation.y = 0;
-        camera.position.set(0, 0, 8);
-        camera.lookAt(0, 0, 0);
-      }
-    }
-
-    // Dim strip while scroll-section text is visible (same window as `ParticleText` in scrollContent)
-    const stripMaterial = mobiusStrip.material as ShaderMaterial;
-    if (stripMaterial.uniforms?.brightnessMul) {
-      let readabilityMix = 0;
-      if (scrollProgress >= SCROLL_TEXT_START && scrollProgress < SCROLL_WALK_END) {
-        const fadeIn = Math.min(
-          1,
-          (scrollProgress - SCROLL_TEXT_START) / READABILITY_FADE_SCROLL
-        );
-        const fadeOut =
-          scrollProgress > SCROLL_WALK_END - READABILITY_FADE_SCROLL
-            ? Math.max(
-                0,
-                (SCROLL_WALK_END - scrollProgress) / READABILITY_FADE_SCROLL
-              )
-            : 1;
-        readabilityMix = fadeIn * fadeOut;
-      }
-      stripMaterial.uniforms.brightnessMul.value =
-        1 + (STRIP_READABILITY_BRIGHTNESS - 1) * readabilityMix;
-    }
-  }, [scrollProgress, circulationPosition, totalRange]);
-
-  return <canvas ref={canvasRef} className="w-full h-full" />;
+  return (
+    <canvas
+      ref={canvasRef}
+      className="block min-h-0 min-w-0 h-full w-full flex-1 touch-none"
+    />
+  );
 }
 
 // Helper function to create Möbius strip following infinity shape

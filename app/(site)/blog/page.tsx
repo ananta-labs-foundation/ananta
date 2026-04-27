@@ -1,8 +1,9 @@
 import { BlogPosts } from 'app/components/posts'
+import { siteName } from 'app/site'
 
 export const metadata = {
   title: 'Blog',
-  description: 'Read my blog.',
+  description: `Writing from ${siteName} on products, research, and AI-powered tools.`,
 }
 
 export default function Page() {

@@ -1,7 +1,7 @@
 import { notFound } from 'next/navigation'
 import { CustomMDX } from 'app/components/mdx'
-import { formatDate, getBlogPosts } from 'app/blog/utils'
-import { baseUrl } from 'app/sitemap'
+import { formatDate, getBlogPosts } from 'app/(site)/blog/utils'
+import { baseUrl, siteName } from 'app/site'
 
 export async function generateStaticParams() {
   let posts = getBlogPosts()
@@ -76,8 +76,12 @@ export default function Blog({ params }) {
               : `/og?title=${encodeURIComponent(post.metadata.title)}`,
             url: `${baseUrl}/blog/${post.slug}`,
             author: {
-              '@type': 'Person',
-              name: 'My Portfolio',
+              '@type': 'Organization',
+              name: siteName,
+            },
+            publisher: {
+              '@type': 'Organization',
+              name: siteName,
             },
           }),
         }}

@@ -1,20 +1,31 @@
 import Link from 'next/link'
 
+const cx = (...classes: (string | false | undefined)[]) =>
+  classes.filter(Boolean).join(' ')
+
 const navItems = {
   '/': {
-    name: 'home',
+    name: 'Home',
   },
-  '/blog': {
-    name: 'blog',
+  '/manifesto': {
+    name: 'Manifesto',
   },
-  'https://vercel.com/templates/next.js/portfolio-starter-kit': {
-    name: 'deploy',
+  '/atelier': {
+    name: 'Atelier',
   },
+  '/contribute': {
+    name: 'Contribute',
+  }
 }
 
-export function Navbar() {
+export function Navbar({ compact }: { compact?: boolean } = {}) {
   return (
-    <aside className="-ml-[8px] mb-16 tracking-tight">
+    <aside
+      className={cx(
+        '-ml-[8px] tracking-tight',
+        compact ? 'mb-8' : 'mb-16'
+      )}
+    >
       <div className="lg:sticky lg:top-20">
         <nav
           className="flex flex-row items-start relative px-0 pb-0 fade md:overflow-auto scroll-pr-6 md:relative"
