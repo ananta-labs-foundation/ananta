@@ -42,26 +42,26 @@ export async function submitContributeSignal(
     submittedAt: new Date().toISOString(),
   }
 
-  const webhook = process.env.CONTRIBUTE_SIGNAL_WEBHOOK_URL
-  if (webhook) {
-    try {
-      const res = await fetch(webhook, {
-        method: 'POST',
-        headers: { 'Content-Type': 'application/json' },
-        body: JSON.stringify(payload),
-        cache: 'no-store',
-      })
-      if (!res.ok) {
-        return {
-          ok: false,
-          message: 'Something went wrong delivering your signal. Try again shortly.',
-        }
-      }
-    } catch {
+  const webhook =
+    process.env.CONTRIBUTE_SIGNAL_WEBHOOK_URL ?? ''
+
+  try {
+    const res = await fetch(webhook, {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify(payload),
+      cache: 'no-store',
+    })
+    if (!res.ok) {
       return {
         ok: false,
         message: 'Something went wrong delivering your signal. Try again shortly.',
       }
+    }
+  } catch {
+    return {
+      ok: false,
+      message: 'Something went wrong delivering your signal. Try again shortly.',
     }
   }
 

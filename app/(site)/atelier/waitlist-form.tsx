@@ -29,6 +29,12 @@ export function WaitlistForm() {
         })
       }}
     >
+      {done ? (
+        <p className="mb-4 rounded-lg border border-neutral-200 bg-neutral-50 px-4 py-3 text-sm text-neutral-800 dark:border-neutral-800 dark:bg-neutral-950/50 dark:text-neutral-200">
+          You&apos;re on the list. We&apos;ll be in touch.
+        </p>
+      ) : null}
+
       <div className="flex flex-col gap-3 sm:flex-row sm:items-end">
         <div className="min-w-0 flex-1">
           <label
@@ -43,27 +49,23 @@ export function WaitlistForm() {
             type="email"
             autoComplete="email"
             required
+            disabled={pending || done}
             className={inputClass}
             placeholder="you@example.com"
           />
         </div>
         <button
           type="submit"
-          disabled={pending}
+          disabled={pending || done}
           className="w-full shrink-0 rounded-lg bg-neutral-900 px-5 py-2.5 text-sm font-medium text-white transition-[opacity,transform] hover:opacity-90 active:scale-[0.99] disabled:pointer-events-none disabled:opacity-50 dark:bg-neutral-100 dark:text-neutral-900 dark:hover:opacity-90 sm:w-auto"
         >
-          {pending ? 'Joining…' : 'Join waitlist'}
+          {done ? 'Joined' : pending ? 'Joining…' : 'Join waitlist'}
         </button>
       </div>
 
       {error ? (
         <p className="mt-3 text-sm text-red-600 dark:text-red-400" role="alert">
           {error}
-        </p>
-      ) : null}
-      {done ? (
-        <p className="mt-3 text-sm text-neutral-700 dark:text-neutral-300">
-          You&apos;re on the list. We&apos;ll be in touch.
         </p>
       ) : null}
     </form>

@@ -41,6 +41,12 @@ export function SignalForm() {
         })
       }}
     >
+      {done ? (
+        <p className="mb-6 rounded-lg border border-neutral-200 bg-neutral-50 px-4 py-3 text-sm text-neutral-800 dark:border-neutral-800 dark:bg-neutral-950/50 dark:text-neutral-200">
+          Thank you. Your signal is in.
+        </p>
+      ) : null}
+
       <div className="space-y-5">
         <div>
           <label
@@ -55,6 +61,7 @@ export function SignalForm() {
             type="text"
             autoComplete="name"
             required
+            disabled={pending || done}
             className="mt-2 w-full rounded-lg border border-neutral-200 bg-white px-3 py-2.5 text-sm text-neutral-900 outline-none transition-[border-color,box-shadow] placeholder:text-neutral-400 focus:border-neutral-400 focus:ring-1 focus:ring-neutral-400 dark:border-neutral-800 dark:bg-black dark:text-neutral-100 dark:placeholder:text-neutral-600 dark:focus:border-neutral-600 dark:focus:ring-neutral-600"
             placeholder="Your name"
           />
@@ -73,6 +80,7 @@ export function SignalForm() {
             type="email"
             autoComplete="email"
             required
+            disabled={pending || done}
             className="mt-2 w-full rounded-lg border border-neutral-200 bg-white px-3 py-2.5 text-sm text-neutral-900 outline-none transition-[border-color,box-shadow] placeholder:text-neutral-400 focus:border-neutral-400 focus:ring-1 focus:ring-neutral-400 dark:border-neutral-800 dark:bg-black dark:text-neutral-100 dark:placeholder:text-neutral-600 dark:focus:border-neutral-600 dark:focus:ring-neutral-600"
             placeholder="you@example.com"
           />
@@ -95,6 +103,7 @@ export function SignalForm() {
                   type="checkbox"
                   name="categories"
                   value={c.id}
+                  disabled={pending || done}
                   className="mt-1 size-4 shrink-0 rounded border-neutral-300 text-neutral-900 focus:ring-neutral-400 dark:border-neutral-700 dark:bg-neutral-950 dark:text-neutral-100 dark:focus:ring-neutral-600"
                 />
                 <span>
@@ -124,6 +133,7 @@ export function SignalForm() {
             id="signal-how"
             name="how"
             rows={3}
+            disabled={pending || done}
             className="mt-2 w-full resize-y rounded-lg border border-neutral-200 bg-white px-3 py-2.5 text-sm text-neutral-900 outline-none transition-[border-color,box-shadow] placeholder:text-neutral-400 focus:border-neutral-400 focus:ring-1 focus:ring-neutral-400 dark:border-neutral-800 dark:bg-black dark:text-neutral-100 dark:placeholder:text-neutral-600 dark:focus:border-neutral-600 dark:focus:ring-neutral-600"
             placeholder="Rough edges are fine."
           />
@@ -142,6 +152,7 @@ export function SignalForm() {
             name="unique"
             rows={4}
             required
+            disabled={pending || done}
             className="mt-2 w-full resize-y rounded-lg border border-neutral-200 bg-white px-3 py-2.5 text-sm text-neutral-900 outline-none transition-[border-color,box-shadow] placeholder:text-neutral-400 focus:border-neutral-400 focus:ring-1 focus:ring-neutral-400 dark:border-neutral-800 dark:bg-black dark:text-neutral-100 dark:placeholder:text-neutral-600 dark:focus:border-neutral-600 dark:focus:ring-neutral-600"
             placeholder="A line, an idea, a principle — whatever hit you hardest."
           />
@@ -157,19 +168,13 @@ export function SignalForm() {
         </p>
       ) : null}
 
-      {done ? (
-        <p className="mt-6 text-sm text-neutral-700 dark:text-neutral-300">
-          Thank you. Your signal is in.
-        </p>
-      ) : null}
-
       <div className="mt-6">
         <button
           type="submit"
-          disabled={pending}
+          disabled={pending || done}
           className="rounded-lg bg-neutral-900 px-5 py-2.5 text-sm font-medium text-white transition-[opacity,transform] hover:opacity-90 active:scale-[0.99] disabled:pointer-events-none disabled:opacity-50 dark:bg-neutral-100 dark:text-neutral-900 dark:hover:opacity-90"
         >
-          {pending ? 'Sending…' : 'Leave Your Signal'}
+          {done ? 'Sent' : pending ? 'Sending…' : 'Leave Your Signal'}
         </button>
       </div>
     </form>
