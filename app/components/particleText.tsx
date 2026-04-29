@@ -24,7 +24,7 @@ export function ParticleText({ title, description, isVisible, sectionKey }: Part
   const canvasRef = useRef<HTMLCanvasElement>(null);
   const containerRef = useRef<HTMLDivElement>(null);
   const particlesRef = useRef<Particle[]>([]);
-  const animationFrameRef = useRef<number>();
+  const animationFrameRef = useRef<number | undefined>(undefined);
   const [isAnimating, setIsAnimating] = useState(false);
   const [showText, setShowText] = useState(false);
   const previousKeyRef = useRef<string>('');
