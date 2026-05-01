@@ -18,28 +18,34 @@ const navItems = {
 export function HomeHeader() {
   return (
     <div
-      className="pointer-events-none absolute inset-0 z-10 flex flex-col items-center px-8 pb-10"
+      className="pointer-events-none absolute inset-0 z-10 flex flex-col items-center px-4 pb-10 sm:px-8"
       style={{
         paddingTop:
           'var(--home-header-offset, clamp(16rem, 46vh, 28rem))',
       }}
     >
-      <div className="ml-8 max-w-full text-center">
-        <h1 className="mb-4 uppercase leading-none font-normal text-[min(9vw,32px)] tracking-[0.8em]">
+      <div className="w-full max-w-full text-center">
+        <h1 className="mb-4 uppercase leading-none font-normal text-[min(9vw,32px)] tracking-[0.28em] sm:tracking-[0.8em]">
           Ananta Intelligence
         </h1>
-        <div className="flex flex-col sm:flex-row space-x-0 justify-center items-center pointer-events-auto">
+        <h2 className=" mb-4 text-lg text-neutral-500 dark:text-neutral-400">
+          Personal Intelligence for Everybody
+        </h2>
+        <nav
+          aria-label="Site"
+          className="pointer-events-auto mx-auto flex w-full max-w-full flex-col items-center justify-center gap-2 sm:w-auto sm:flex-row sm:flex-wrap sm:justify-center sm:gap-x-3 sm:gap-y-0"
+        >
           {Object.entries(navItems).map(([path, { name }]) => (
             <Link
               key={path}
               href={path}
-              className="transition-all hover:cursor-pointer hover:text-neutral-800 dark:hover:text-neutral-200 flex align-middle relative py-1 px-2 m-1 uppercase text-sm flex items-center gap-2"
+              className="relative inline-flex items-center justify-center gap-2 px-2 py-1 text-sm uppercase transition-all hover:cursor-pointer hover:text-neutral-800 dark:hover:text-neutral-200"
             >
               <ArrowUpRight className="w-4 h-4 hover:cursor-pointer" />
               {name}
             </Link>
           ))}
-        </div>
+        </nav>
       </div>
     </div>
   );

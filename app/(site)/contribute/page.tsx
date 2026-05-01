@@ -20,7 +20,7 @@ function Em({ children }: { children: ReactNode }) {
 
 export default function Page() {
   return (
-    <article className="pb-16 md:pb-20">
+    <article className="min-w-0 pb-16 md:pb-20">
       <ContributeScrollBridge>
         <ContributeSlide>
           <header>

@@ -15,8 +15,10 @@ function WipTag() {
 
 export default function Page() {
   return (
-    <section>
-      <h1 className="font-bold text-4xl mb-8 tracking-tighter title">Ananta Intelligence</h1>
+    <section className="min-w-0">
+      <h1 className="title mb-8 text-3xl font-bold tracking-tighter sm:text-4xl">
+        Ananta Intelligence
+      </h1>
       <article className="prose prose-h2:text-3xl prose-h2:font-semibold prose-h2:tracking-tight prose-h2:mt-12 prose-h2:mb-4 prose-h4:text-xl prose-h4:font-semibold prose-h4:tracking-tight prose-h4:mt-8 prose-h4:mb-2 prose-h6:text-base prose-h6:font-semibold prose-h6:tracking-tight prose-h6:mt-6 prose-h6:mb-2">
         <p>
           Self-expression is one of our oldest instincts. We imagine possibilities and give them

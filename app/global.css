@@ -30,7 +30,8 @@
 }
 
 html {
-  min-width: 360px;
+  /* Allow layouts to shrink below 360px without forcing horizontal scroll */
+  min-width: 0;
 }
 
 .prose .anchor {

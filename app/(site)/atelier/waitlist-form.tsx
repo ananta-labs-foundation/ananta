@@ -13,7 +13,7 @@ export function WaitlistForm() {
 
   return (
     <form
-      className="mt-10 w-full max-w-lg"
+      className="mx-auto mt-10 w-full max-w-2xl"
       onSubmit={(e) => {
         e.preventDefault()
         setError(null)
@@ -36,10 +36,10 @@ export function WaitlistForm() {
       ) : null}
 
       <div className="flex flex-col gap-3 sm:flex-row sm:items-end">
-        <div className="min-w-0 flex-1">
+        <div className="min-w-0 w-full max-w-md">
           <label
             htmlFor="waitlist-email"
-            className="block text-sm font-medium text-neutral-900 dark:text-neutral-100"
+            className="block text-left text-sm font-medium text-neutral-900 dark:text-neutral-100"
           >
             Email
           </label>

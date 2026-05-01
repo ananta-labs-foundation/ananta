@@ -14,14 +14,14 @@ export function SiteShell({ children }: { children: React.ReactNode }) {
   return (
     <div
       className={cx(
-        'mx-4 mt-8 w-full min-w-[720px] max-w-4xl lg:mx-auto',
+        'mx-auto mt-8 w-full min-w-0 max-w-4xl px-4 sm:px-6',
         'min-h-0 flex-1 flex flex-col',
         atelierLanding && 'overflow-hidden'
       )}
     >
       <main
         className={cx(
-          'mt-6 flex min-w-0 flex-col px-2 md:px-0',
+          'mt-6 flex min-w-0 flex-col',
           atelierLanding
             ? 'min-h-0 flex-1 overflow-hidden'
             : 'min-h-0 flex-auto'

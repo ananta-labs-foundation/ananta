@@ -6,6 +6,11 @@ import { Analytics } from '@vercel/analytics/react'
 import { SpeedInsights } from '@vercel/speed-insights/next'
 import { baseUrl, siteDescription, siteName } from './site'
 
+export const viewport = {
+  width: 'device-width',
+  initialScale: 1,
+}
+
 export const metadata: Metadata = {
   metadataBase: new URL(baseUrl),
   title: {
@@ -55,7 +60,7 @@ export default function RootLayout({
         GeistMono.variable
       )}
     >
-      <body className="antialiased min-h-dvh flex flex-col">
+      <body className="antialiased min-h-dvh flex min-w-0 flex-col px-4">
         {children}
         <Analytics />
         <SpeedInsights />

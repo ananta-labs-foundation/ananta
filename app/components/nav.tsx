@@ -28,10 +28,10 @@ export function Navbar({ compact }: { compact?: boolean } = {}) {
     >
       <div className="lg:sticky lg:top-20">
         <nav
-          className="flex flex-row items-start relative px-0 pb-0 fade md:overflow-auto scroll-pr-6 md:relative"
+          className="fade relative flex flex-row flex-wrap items-start gap-y-1 px-0 pb-0 md:relative md:overflow-auto md:scroll-pr-6"
           id="nav"
         >
-          <div className="flex flex-row space-x-0 pr-10">
+          <div className="flex flex-row justify-center items-center gap-y-1">
             {Object.entries(navItems).map(([path, { name }]) => {
               return (
                 <Link

@@ -8,16 +8,16 @@ export const metadata = {
 
 export default function Page() {
   return (
-    <section className="flex min-h-0 flex-1 flex-col justify-center overflow-hidden pb-8">
-      <header className="min-w-0">
+    <section className="flex min-h-0 flex-1 flex-col items-start justify-center overflow-hidden pb-8">
+      <header className="min-w-0 w-full max-w-2xl">
         <p className="text-sm font-medium text-neutral-500 dark:text-neutral-400">
           Atelier
         </p>
-        <h1 className="mt-2 max-w-2xl font-semibold text-3xl tracking-tighter sm:text-4xl">
-          An intelligent workspace for the next generation of knowledge workers.
+        <h1 className="mx-auto mt-2 max-w-2xl font-semibold text-3xl tracking-tighter sm:text-4xl">
+          Intelligent Workspace to provide maximum leverage for knowledge work.
         </h1>
-        <p className="mt-4 max-w-xl text-base leading-relaxed text-neutral-600 dark:text-neutral-400">
-          A calm surface for research, planning, and execution. Rethinking knowledge work from the ground up, centered around abundant intelligence & maximum leverage.
+        <p className="mx-auto mt-4 max-w-2xl text-base leading-relaxed text-neutral-600 dark:text-neutral-400">
+          A single place for research, planning, and execution bringing together generative interface, intelligent agents and persistent memory to enable maximum leverage for knowledge work.
         </p>
         <WaitlistForm />
       </header>
