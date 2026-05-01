@@ -18,17 +18,17 @@ const navItems = {
 export function HomeHeader() {
   return (
     <div
-      className="pointer-events-none absolute inset-0 z-10 flex flex-col items-center px-4 pb-10 sm:px-8"
+      className="pointer-events-none absolute inset-0 z-10 flex flex-col items-center px-4 pb-10 text-white sm:px-8"
       style={{
         paddingTop:
           'var(--home-header-offset, clamp(16rem, 46vh, 28rem))',
       }}
     >
       <div className="w-full max-w-full text-center">
-        <h1 className="mb-4 uppercase leading-none font-normal text-[min(9vw,32px)] tracking-[0.28em] sm:tracking-[0.8em]">
+        <h1 className="mb-4 uppercase leading-none font-normal text-[min(9vw,32px)] tracking-[0.28em] sm:tracking-[0.8em] text-white [text-shadow:0_1px_3px_rgba(0,0,0,0.85)]">
           Ananta Intelligence
         </h1>
-        <h2 className=" mb-4 text-lg text-neutral-500 dark:text-neutral-400">
+        <h2 className="mb-4 text-lg text-neutral-300">
           Personal Intelligence for Everybody
         </h2>
         <nav
@@ -39,9 +39,9 @@ export function HomeHeader() {
             <Link
               key={path}
               href={path}
-              className="relative inline-flex items-center justify-center gap-2 px-2 py-1 text-sm uppercase transition-all hover:cursor-pointer hover:text-neutral-800 dark:hover:text-neutral-200"
+              className="relative inline-flex items-center justify-center gap-2 px-2 py-1 text-sm uppercase text-neutral-200 transition-all hover:cursor-pointer hover:text-white"
             >
-              <ArrowUpRight className="w-4 h-4 hover:cursor-pointer" />
+              <ArrowUpRight className="h-4 w-4 shrink-0 hover:cursor-pointer" />
               {name}
             </Link>
           ))}
