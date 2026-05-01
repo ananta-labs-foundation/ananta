@@ -16,13 +16,14 @@ export function WaitlistForm() {
       className="mx-auto mt-10 w-full max-w-2xl"
       onSubmit={(e) => {
         e.preventDefault()
+        const form = e.currentTarget
         setError(null)
-        const fd = new FormData(e.currentTarget)
+        const fd = new FormData(form)
         startTransition(async () => {
           const result = await submitAtelierWaitlist(fd)
           if (result.ok) {
             setDone(true)
-            e.currentTarget.reset()
+            form.reset()
           } else {
             setError(result.message)
           }

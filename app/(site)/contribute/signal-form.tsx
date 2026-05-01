@@ -28,13 +28,14 @@ export function SignalForm() {
       className="mt-6 border-t border-neutral-200 pt-8 dark:border-neutral-800"
       onSubmit={(e) => {
         e.preventDefault()
+        const form = e.currentTarget
         setError(null)
-        const fd = new FormData(e.currentTarget)
+        const fd = new FormData(form)
         startTransition(async () => {
           const result = await submitContributeSignal(fd)
           if (result.ok) {
             setDone(true)
-            e.currentTarget.reset()
+            form.reset()
           } else {
             setError(result.message)
           }
