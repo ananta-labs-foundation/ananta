@@ -4,7 +4,13 @@ import { GeistSans } from 'geist/font/sans'
 import { GeistMono } from 'geist/font/mono'
 import { Analytics } from '@vercel/analytics/react'
 import { SpeedInsights } from '@vercel/speed-insights/next'
-import { baseUrl, siteDescription, siteName } from './site'
+import {
+  baseUrl,
+  defaultShareImagePath,
+  defaultShareImageSize,
+  siteDescription,
+  siteName,
+} from './site'
 
 export const viewport = {
   width: 'device-width',
@@ -18,6 +24,11 @@ export const metadata: Metadata = {
     template: `%s | ${siteName}`,
   },
   description: siteDescription,
+  icons: {
+    icon: defaultShareImagePath,
+    shortcut: defaultShareImagePath,
+    apple: defaultShareImagePath,
+  },
   openGraph: {
     title: siteName,
     description: siteDescription,
@@ -25,11 +36,20 @@ export const metadata: Metadata = {
     siteName,
     locale: 'en_US',
     type: 'website',
+    images: [
+      {
+        url: defaultShareImagePath,
+        width: defaultShareImageSize.width,
+        height: defaultShareImageSize.height,
+        alt: siteName,
+      },
+    ],
   },
   twitter: {
     card: 'summary_large_image',
     title: siteName,
     description: siteDescription,
+    images: [defaultShareImagePath],
   },
   robots: {
     index: true,

@@ -1,7 +1,12 @@
 import { notFound } from 'next/navigation'
 import { CustomMDX } from 'app/components/mdx'
 import { formatDate, getBlogPosts } from 'app/(site)/blog/utils'
-import { baseUrl, siteName } from 'app/site'
+import {
+  baseUrl,
+  defaultShareImagePath,
+  defaultShareImageSize,
+  siteName,
+} from 'app/site'
 
 export async function generateStaticParams() {
   let posts = getBlogPosts()
@@ -23,9 +28,7 @@ export function generateMetadata({ params }) {
     summary: description,
     image,
   } = post.metadata
-  let ogImage = image
-    ? image
-    : `${baseUrl}/og?title=${encodeURIComponent(title)}`
+  const shareImage = image ?? defaultShareImagePath
 
   return {
     title,
@@ -37,16 +40,21 @@ export function generateMetadata({ params }) {
       publishedTime,
       url: `${baseUrl}/blog/${post.slug}`,
       images: [
-        {
-          url: ogImage,
-        },
+        image
+          ? { url: image }
+          : {
+              url: defaultShareImagePath,
+              width: defaultShareImageSize.width,
+              height: defaultShareImageSize.height,
+              alt: title,
+            },
       ],
     },
     twitter: {
       card: 'summary_large_image',
       title,
       description,
-      images: [ogImage],
+      images: [shareImage],
     },
   }
 }
@@ -73,7 +81,7 @@ export default function Blog({ params }) {
             description: post.metadata.summary,
             image: post.metadata.image
               ? `${baseUrl}${post.metadata.image}`
-              : `/og?title=${encodeURIComponent(post.metadata.title)}`,
+              : `${baseUrl}${defaultShareImagePath}`,
             url: `${baseUrl}/blog/${post.slug}`,
             author: {
               '@type': 'Organization',
